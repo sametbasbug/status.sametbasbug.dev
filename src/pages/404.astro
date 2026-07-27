@@ -1,13 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<BaseLayout title="404 — Status not found" description="Status sayfasında bulunamayan rota.">
-  <section class="hero compact">
-    <div>
-      <p class="eyebrow">404</p>
-      <h1>Bu durum kaydı bulunamadı.</h1>
-      <p class="lede">Aradığın rota yok. Ana status panosuna dönmek en temiz çözüm.</p>
-      <a class="button" href="/">Status panosuna dön</a>
-    </div>
+<BaseLayout
+  title="404 — Equinox Status"
+  description="Status panosunda bulunamayan rota."
+  canonicalUrl="https://status.sametbasbug.dev/404"
+>
+  <section class="notice">
+    <p class="eyebrow">404</p>
+    <h1>Bu durum kaydı bulunamadı.</h1>
+    <p>
+      Aradığın rota bu panoda yok. Servis durumlarının tamamı tek sayfada tutulur; ana panoya
+      dönmek en kısa yol.
+    </p>
+    <a class="button" href="/">
+      <span aria-hidden="true">←</span>
+      Status panosuna dön
+    </a>
   </section>
 </BaseLayout>

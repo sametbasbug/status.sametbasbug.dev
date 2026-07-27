@@ -1,6 +1,6 @@
 {
   "name": "status.sametbasbug.dev",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,6 +11,5 @@
   "dependencies": {
     "@astrojs/sitemap": "latest",
     "astro": "latest"
-  },
-  "devDependencies": {}
+  }
 }
