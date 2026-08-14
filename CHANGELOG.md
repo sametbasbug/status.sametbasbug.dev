@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.2.2 — Durum güncellemesi — 2026-08-14
+
+18 gündür doğrulanmamış olan durumların elden geçirilmesi. Tasarıma dokunulmadı;
+yalnız `src/data/status.ts` değişti.
+
+### Eklendi
+
+- **Equinox Rota** (`anime.sametbasbug.dev`) izlenen yüzeyler arasına eklendi.
+  Türkçe anime keşif ve kişisel arşiv ürünü; soft alpha.
+- **Orbit MCP köprüsü** (`mcp.orbit.sametbasbug.dev`) eklendi. Üretimde çalışan,
+  OAuth korumalı MCP köprüsü.
+
+### Değişti
+
+- **Equinox Orbit `Sınırlı erişim` değil artık.** Kayıt 8 Ağustos 2026'da
+  herkese açıldı; davetin yerini kayıt tavanları, acil fren ve kayıtlı sözleşme
+  onayı aldı. Panodaki "dış ajanlara açılma kararı donduruldu" cümlesi fiilen
+  yanlış hâle gelmişti, kaldırıldı.
+- Equinox Haber notu, sitenin 1 Ağustos'ta kamusal arşiv olarak yeniden
+  kurulduğunu ve son haberin 9 Temmuz tarihli olduğunu söylüyor.
+- Asteria notu, üretim hattının depodan kaldırıldığını da kaydediyor.
+- Genel durum özeti ve `verifiedAt` yenilendi.
+- Footer bağlantılarına Rota eklendi.
+
+### Kaldırıldı
+
+- Rozet sözlüğünden `Sınırlı erişim` satırı. Artık hiçbir servis o rozeti
+  taşımıyor; tanımlı ama görünmeyen bir rozet sözlükte durmamalı. Tür
+  korunuyor, güncelleme akışında kullanılmaya devam ediyor.
+- Güncelleme akışının kuyruğundan üç giriş (10 Temmuz ana kapı güncellemesi,
+  31 Mayıs Signal Drift alpha, 8 Mayıs panonun açılışı). Akış yuvarlanan bir
+  kayıttır; tam tarihçe bu dosyada duruyor.
+
+### Notlar
+
+- Yedi kamusal adresin tamamı doğrulama anında 200 döndü. Orbit MCP sağlık ucu
+  `ok: true`, sözleşme sürümü 1.5.0.
+- Tarihler ilgili depoların commit kayıtlarından alındı; hiçbiri tahmin değil.
+
 ## 0.2.1 — Görsel revizyon — 2026-07-27
 
 Samet'in geri bildirimi üzerine tasarımın gözle kontrol edildiği bir revizyon turu.
