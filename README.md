@@ -15,7 +15,7 @@ Veri ve doğrulama zamanı [`src/data/status.ts`](src/data/status.ts) içinde tu
 
 ## Yerel geliştirme
 
-Node.js 24 ve npm:
+Node.js 26 ve npm:
 
 ```sh
 npm ci
