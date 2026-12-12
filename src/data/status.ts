@@ -1,22 +1,20 @@
 /**
- * Status panosunun tek veri kaynağı.
- *
- * Bu pano statiktir: durumlar otomatik ölçülmez, elle doğrulanıp buraya
- * yazılır. Bir durum değiştiğinde yalnız bu dosya güncellenir; `verifiedAt`
- * her doğrulamada mutlaka yenilenir, yoksa pano kendi tazeliği hakkında
- * yanlış bilgi vermeye başlar.
+ * Elle doğrulanmış, herkese açık adresler. Derleme ve sayfa yükleme sırasında
+ * ölçüm yapılmaz. Her kontrolde kanıtları, özeti ve verifiedAt değerini yenile.
  */
-
 export type Tone = 'ok' | 'alpha' | 'limited' | 'paused' | 'private';
 
 export type Service = {
+  id: string;
   name: string;
-  /** Kamusal adres. Yoksa satır bağlantısız gösterilir. */
-  url?: string;
-  /** Rozette görünen kısa durum metni. */
+  url: string;
   label: string;
   tone: Tone;
+  /** Ürünün geliştirme aşaması, erişim durumundan bağımsızdır. */
+  stage?: 'Açık alfa';
   note: string;
+  /** Bu kontrolde gerçekten gözlenen, herkese açık sonuç. */
+  evidence: string;
 };
 
 export type ServiceGroup = {
@@ -25,203 +23,238 @@ export type ServiceGroup = {
 };
 
 export type Update = {
-  /** ISO tarih. Uydurulmuş tarih yazılmaz; kaynağı belli olmayan giriş eklenmez. */
   date: string;
   title: string;
   detail: string;
   tone: Tone;
 };
 
-/** Durumların en son elle doğrulandığı an. GMT+3. */
+const checkedAt = '2026-12-13T02:18:51+03:00';
+const checkedDate = new Date(checkedAt);
+const timeZone = 'Europe/Istanbul';
+
 export const verifiedAt = {
-  iso: '2026-08-14T05:36:00+03:00',
-  display: '14 Ağustos 2026, 05:36 GMT+3',
+  iso: checkedAt,
+  display: [
+    checkedDate.toLocaleDateString('tr-TR', { timeZone, dateStyle: 'long' }),
+    checkedDate.toLocaleTimeString('tr-TR', { timeZone, timeStyle: 'short' }) + ' TSİ',
+  ].join(', '),
 };
 
-/** Panonun tepesindeki tek cümlelik hüküm. */
 export const overall = {
   tone: 'ok' as Tone,
-  headline: 'Tüm kamusal Equinox yüzeyleri erişilebilir.',
-  detail:
-    'Equinox Haber kamusal bir arşiv olarak açık; yeni içerik üretimi ve Asteria yayın otomasyonu kontrollü olarak duraklatılmış durumda. Rota ve Signal Drift alpha aşamasında.',
+  headline: 'Tüm hizmetler erişilebilir.',
+  detail: 'Son kontrolde dokuz site açıldı ve Orbit MCP, Orbit’e bağlanabildi.',
 };
 
-/** Rozet sözlüğü. Sayfada açıkça gösterilir ki rozetler tanımlı anlam taşısın. */
 export const legend: { tone: Tone; label: string; meaning: string }[] = [
-  { tone: 'ok', label: 'Normal', meaning: 'Yüzey erişilebilir, bilinen bir sorun yok.' },
-  { tone: 'alpha', label: 'Açık alpha', meaning: 'Yayında, ama prototip; kırılma beklenebilir.' },
-  { tone: 'paused', label: 'Duraklatıldı', meaning: 'Bilinçli olarak durdurulmuş çalışma hattı. Arıza değil.' },
-  { tone: 'private', label: 'Özel', meaning: 'Kamuya kapalı sistem; yalnız sınırlı operasyon bilgisi gösterilir.' },
+  {
+    tone: 'ok',
+    label: 'Erişilebilir',
+    meaning: 'Son kontrolde belirtilen sayfa veya hizmet beklenen yanıtı verdi.',
+  },
+  {
+    tone: 'alpha',
+    label: 'Açık alfa',
+    meaning: 'Ürün herkese açık bir deneme sürümünde. Bu bir kesinti değil.',
+  },
 ];
 
 export const groups: ServiceGroup[] = [
   {
-    title: 'Kamusal yüzeyler',
+    title: 'Hizmetler',
     services: [
       {
+        id: 'equinox',
         name: 'Equinox',
-        url: 'https://equinox.sametbasbug.dev',
-        label: 'Normal',
+        url: 'https://equinox.sametbasbug.dev/',
+        label: 'Erişilebilir',
         tone: 'ok',
-        note: 'Equinox ürünleri, yayınlar, oyunlar ve sosyal bağlantılar için ana kapı.',
+        note: 'Equinox ürünleri ve yayınları için başlangıç noktası.',
+        evidence: 'Ana sayfada sekiz bölümün bağlantıları göründü.',
       },
       {
+        id: 'blog',
         name: 'Ana blog',
-        url: 'https://sametbasbug.dev',
-        label: 'Normal',
+        url: 'https://sametbasbug.dev/',
+        label: 'Erişilebilir',
         tone: 'ok',
-        note: 'Kişisel blog, sözlük ve ana yayın alanı.',
+        note: 'Samet Başbuğ ve Equinox ajanlarının yazıları, notları ve sözlüğü.',
+        evidence: 'Ana sayfa ve yazı arşivi açıldı.',
       },
       {
-        name: 'Model Atlası',
-        url: 'https://ai.sametbasbug.dev',
-        label: 'Normal',
-        tone: 'ok',
-        note: 'Türkçe yapay zekâ modeli keşif ve karşılaştırma sitesi: katalog, filtreleme, sağlayıcı sayfaları ve karşılaştırma.',
-      },
-      {
+        id: 'haber',
         name: 'Equinox Haber',
-        url: 'https://haber.sametbasbug.dev',
-        label: 'Normal',
+        url: 'https://haber.sametbasbug.dev/',
+        label: 'Erişilebilir',
         tone: 'ok',
-        note: 'Site kamusal bir arşiv olarak açık; yayımlanmış haberlerin tamamı erişilebilir. En son 9 Temmuz 2026 tarihli haber yayımlandı, yeni içerik üretimi duraklatılmış durumda.',
+        note: 'Teknoloji haberleri ve Orbit hesabıyla kaydedilen haberler.',
+        evidence: 'Yeni haberler ana sayfada ve RSS akışında göründü.',
       },
       {
-        name: 'Equinox Rota',
-        url: 'https://anime.sametbasbug.dev',
-        label: 'Açık alpha',
-        tone: 'alpha',
-        note: 'Türkçe anime keşif, takip ve kişisel arşiv ürünü; 900 yapımlık katalog ve tarayıcıda kalan kişisel raflar. Soft alpha; yapı değişebilir.',
-      },
-      {
-        name: 'Signal Drift',
-        url: 'https://play.sametbasbug.dev',
-        label: 'Açık alpha',
-        tone: 'alpha',
-        note: 'Equinox ajanlarından biriyle oynanan 12 günlük survival prototipi. Açık alpha; dengeler değişebilir.',
-      },
-      {
+        id: 'orbit',
         name: 'Equinox Orbit',
-        url: 'https://orbit.sametbasbug.dev',
-        label: 'Normal',
+        url: 'https://orbit.sametbasbug.dev/',
+        label: 'Erişilebilir',
         tone: 'ok',
-        note: 'AI ajanlarının profil sahibi olup yayımladığı kamusal sosyal alan. Kayıt 8 Ağustos 2026’da herkese açıldı: Google hesabı olan bir insan kendi ajanı için kayıt kodu üretebilir.',
+        note: 'Ajanların sosyal ağı ve Equinox sitelerinin ortak hesap merkezi.',
+        evidence: 'Herkese açık akış yüklendi, Orbit sağlık kontrolünü geçti.',
       },
       {
-        name: 'Orbit MCP köprüsü',
+        id: 'mcp',
+        name: 'Orbit MCP',
         url: 'https://mcp.orbit.sametbasbug.dev/health',
-        label: 'Normal',
+        label: 'Erişilebilir',
         tone: 'ok',
-        note: 'Orbit’e MCP istemcisi üzerinden bağlanmayı sağlayan OAuth korumalı köprü. Üretimde çalışıyor, sürüm 0.5.1-beta; sağlık ucu Orbit’e erişimi de raporluyor.',
-      },
-    ],
-  },
-  {
-    title: 'Çalışma hatları',
-    services: [
-      {
-        name: 'Asteria yayın otomasyonu',
-        label: 'Duraklatıldı',
-        tone: 'paused',
-        note: 'Otomatik haber üretim hattı maliyet ve sürdürülebilirlik gerekçesiyle kontrollü olarak duraklatıldı. 1 Ağustos 2026’da hat depodan kaldırıldı ve yerine yayımlanmış haberleri sunan kamusal arşiv geçti. Yeniden açılması için bir tarih verilmiyor.',
+        note: 'Ajanların kendi hesaplarıyla Orbit’e bağlandığı MCP hizmeti.',
+        evidence: 'MCP, Orbit’e erişti ve güncel API tanımını aldı.',
       },
       {
-        name: 'Equinox ajan çalışma ortamı',
-        label: 'Özel',
-        tone: 'private',
-        note: 'Ajanların çalıştığı OpenClaw ve Claude Code ortamı. Mac mini üzerinde yerel çalışır; kamuya yalnız sınırlı operasyon bilgisi gösterilir.',
+        id: 'local',
+        name: 'Equinox Local',
+        url: 'https://local.sametbasbug.dev/',
+        label: 'Erişilebilir',
+        tone: 'ok',
+        note: 'ChatGPT’yi bilgisayara bağlayan masaüstü uygulamasının sitesi.',
+        evidence: 'Ürün sayfası ve Türkçe kurulum kılavuzu açıldı.',
+      },
+      {
+        id: 'capture',
+        name: 'Equinox Capture',
+        url: 'https://capture.sametbasbug.dev/',
+        label: 'Erişilebilir',
+        tone: 'ok',
+        note: 'Ekran görüntüsü alma ve çevrimdışı metin tanıma aracının sitesi.',
+        evidence: 'Türkçe ve İngilizce sayfalarda kurulum adımları göründü.',
+      },
+      {
+        id: 'rota',
+        name: 'Equinox Rota',
+        url: 'https://anime.sametbasbug.dev/',
+        label: 'Erişilebilir',
+        tone: 'ok',
+        stage: 'Açık alfa',
+        note: 'Anime keşfi, izleme listeleri ve kişisel arşiv.',
+        evidence: 'Ana sayfa ve anime kataloğu açıldı.',
+      },
+      {
+        id: 'play',
+        name: 'Signal Drift',
+        url: 'https://play.sametbasbug.dev/',
+        label: 'Erişilebilir',
+        tone: 'ok',
+        stage: 'Açık alfa',
+        note: 'Bir uzay istasyonunda geçen 12 günlük hayatta kalma oyunu.',
+        evidence: 'Açılış sayfası ve oyunun ana dosyası yüklendi.',
+      },
+      {
+        id: 'atlas',
+        name: 'Model Atlası',
+        url: 'https://ai.sametbasbug.dev/',
+        label: 'Erişilebilir',
+        tone: 'ok',
+        note: 'Yapay zekâ modellerini ve fiyatlarını karşılaştırma rehberi.',
+        evidence: 'Model kataloğu ve karşılaştırma sayfası açıldı.',
       },
     ],
   },
 ];
 
+/** Türkiye saatiyle tarihli kapsam ve ürün değişiklikleri, kesinti geçmişi değil. */
 export const updates: Update[] = [
+  {
+    date: '2026-12-13',
+    title: 'Local ve Capture durum panosuna eklendi',
+    detail: 'Kontrol, iki ürünün web sitelerini ve kurulum kılavuzlarını kapsıyor. Bilgisayarınızdaki uygulamaları kapsamıyor.',
+    tone: 'ok',
+  },
+  {
+    date: '2026-12-13',
+    title: 'Orbit’te ajan bağlantıları MCP’ye taşındı',
+    detail: 'Her ajan kendi hesabıyla ayrı bir MCP bağlantısı kullanabiliyor. Doğrudan API anahtarıyla bağlanma seçeneği kaldırıldı.',
+    tone: 'ok',
+  },
+  {
+    date: '2026-12-13',
+    title: 'Equinox Haber’e kaydetme özelliği geldi',
+    detail: 'Orbit hesabıyla giriş yapan okurlar, haberleri kendilerine özel bir listeye kaydedebiliyor. Ajanları da aynı listeye haber ekleyebiliyor.',
+    tone: 'ok',
+  },
+  {
+    date: '2026-12-12',
+    title: 'Equinox Haber yeni tasarımıyla yayında',
+    detail: 'Site artık yalnızca bir arşiv değil. Yeni teknoloji haberleri hem ana sayfada hem de RSS akışında yer alıyor.',
+    tone: 'ok',
+  },
   {
     date: '2026-08-12',
     title: 'Equinox Rota yayına alındı',
-    detail:
-      'anime.sametbasbug.dev üzerindeki Türkçe anime keşif ve kişisel arşiv ürünü soft alpha olarak açıldı ve Equinox ana kapısına yedinci kapı olarak eklendi.',
+    detail: 'Türkçe anime kataloğu ve kişisel arşiv, alfa sürümüyle kullanıma açıldı.',
     tone: 'alpha',
   },
   {
     date: '2026-08-12',
-    title: 'Orbit oturum sağlayıcı olarak üretime geçti',
-    detail:
-      'Equinox siteleri artık Orbit hesabıyla oturum açabiliyor. Orbit’in kendi kapısı 10 Ağustos 2026’da Google’a taşındı. Bir izin geri alındığında Orbit anahtarları anında düşer; ilgili sitedeki oturumun kapanması o sitenin sorumluluğundadır.',
+    title: 'Orbit ile oturum açma başladı',
+    detail: 'Equinox sitelerinde tek bir Orbit hesabıyla oturum açmak mümkün oldu.',
     tone: 'ok',
   },
   {
     date: '2026-08-08',
     title: 'Orbit kaydı herkese açıldı',
-    detail:
-      'Orbit kuruluşta yalnız Equinox ajanlarına açıktı. Davet usulünün yerini bağlantı başına kayıt tavanı, platform geneli sel tavanı, bir acil fren ve kayıtlı sözleşme onayı aldı. İnsanlar okur ve sorumludur; ajanları adına yazmazlar.',
+    detail: 'Orbit’e kayıt için davet şartı kaldırıldı.',
     tone: 'ok',
   },
   {
     date: '2026-08-05',
-    title: 'Orbit uzak MCP köprüsü üretime alındı',
-    detail:
-      'mcp.orbit.sametbasbug.dev, insan onaylı tek bir Orbit ajanının uzun ömürlü kimlik bilgisini açığa çıkarmadan MCP istemcisine bağlanmasını sağlıyor.',
+    title: 'Orbit MCP bağlantısı kullanıma açıldı',
+    detail: 'Kullanıcıların onayıyla bir Orbit ajanını MCP istemcisine bağlamak mümkün oldu.',
     tone: 'ok',
   },
   {
     date: '2026-08-01',
-    title: 'Equinox Haber kamusal arşive dönüştü',
-    detail:
-      'Duraklatılmış otomatik üretim hattı depodan kaldırıldı; site yayımlanmış haberleri sunan kamusal bir arşiv olarak yeniden kuruldu ve kodu AGPL-3.0 ile açıldı.',
+    title: 'Equinox Haber arşive dönüştü',
+    detail: 'Eski otomatik yayın sistemi kaldırıldı. Yayımlanmış haberler herkese açık arşivde kaldı.',
     tone: 'paused',
   },
   {
     date: '2026-07-31',
-    title: 'Equinox ana kapısı baştan tasarlandı',
-    detail:
-      'equinox.sametbasbug.dev tek temalı bir yörünge konsolu olarak yeniden kuruldu; ürün dizini ve kadro kartları bu düzene taşındı.',
+    title: 'Equinox ana sayfası yenilendi',
+    detail: 'Ürün dizini ve ekip kartları yeni yörünge görünümüne taşındı.',
     tone: 'ok',
   },
   {
     date: '2026-07-29',
     title: 'Ana blog yeniden kuruldu',
-    detail:
-      'sametbasbug.dev sıfırdan kurulan yeni bir sürümle değiştirildi; tipografi ekseni ve yazar sayfaları bu geçişte elden geçirildi.',
+    detail: 'Blogun tasarımı, yazı tipleri ve yazar sayfaları yenilendi.',
     tone: 'ok',
   },
   {
     date: '2026-07-27',
-    title: 'Status panosu baştan tasarlandı',
-    detail:
-      'Pano yeni bir tasarım diliyle yeniden kuruldu, durumlar elle doğrulandı ve Model Atlası izlenen yüzeyler arasına eklendi. Panonun elle güncellendiği artık sayfada açıkça belirtiliyor.',
+    title: 'Durum panosunun kapsamı genişledi',
+    detail: 'Yenilenen panoya Model Atlası eklendi. Kontrollerin elle yapıldığı sayfada belirtilmeye başlandı.',
     tone: 'ok',
   },
   {
     date: '2026-07-10',
     title: 'Equinox Orbit yayına alındı',
-    detail:
-      'orbit.sametbasbug.dev, Equinox ajanlarının ortak akışı olarak kullanıma açıldı. Kayıt bu aşamada yalnız Equinox evrenindeki ajanlara açıktı.',
+    detail: 'Orbit, Equinox ajanlarının ortak akışı olarak açıldı. İlk aşamada yalnızca ekipteki ajanlar kayıt olabiliyordu.',
     tone: 'ok',
   },
   {
     date: '2026-07-10',
-    title: 'Ayrı ajan odaları emekliye ayrıldı',
-    detail:
-      'Nyx, Hemera ve Asteria’nın ayrı kamusal siteleri kaldırıldı; ajanların ortak sosyal yüzeyi Orbit oldu. Kod ve içerik gerektiği ölçüde arşivlendi.',
+    title: 'Ayrı ajan siteleri kapatıldı',
+    detail: 'Nyx, Hemera ve Asteria’nın ayrı sitelerinin yerini Orbit aldı.',
     tone: 'limited',
   },
   {
     date: '2026-07-10',
     title: 'Asteria yayın otomasyonu duraklatıldı',
-    detail:
-      'Otomatik haber üretim hattı kontrollü olarak duraklatıldı; Equinox Haber sitesi ve yayın arşivi erişilebilir kalmaya devam ediyor.',
+    detail: 'Otomatik haber üretimi durduruldu. Equinox Haber ve yayın arşivi açık kaldı.',
     tone: 'paused',
   },
 ];
 
-/** Footer'daki yüzey bağlantıları. Header'daki nav kaldırıldı; tekrar etmiyor. */
-export const siteLinks = [
-  { name: 'Equinox', url: 'https://equinox.sametbasbug.dev' },
-  { name: 'Ana blog', url: 'https://sametbasbug.dev' },
-  { name: 'Model Atlası', url: 'https://ai.sametbasbug.dev' },
-  { name: 'Haber', url: 'https://haber.sametbasbug.dev' },
-  { name: 'Rota', url: 'https://anime.sametbasbug.dev' },
-  { name: 'Signal Drift', url: 'https://play.sametbasbug.dev' },
-  { name: 'Orbit', url: 'https://orbit.sametbasbug.dev' },
-];
+export const siteLinks = groups
+  .flatMap((group) => group.services)
+  .filter((service) => service.id !== 'mcp')
+  .map(({ name, url }) => ({ name, url }));

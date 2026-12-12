@@ -15,14 +15,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Install, build, and upload site
         uses: withastro/action@v6
         env:
           PUBLIC_SITE_URL: https://status.sametbasbug.dev
           PUBLIC_MAIN_SITE_URL: https://sametbasbug.dev
         with:
-          node-version: 24
+          node-version: 26
 
   deploy:
     needs: build

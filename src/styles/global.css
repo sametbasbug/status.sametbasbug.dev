@@ -1,714 +1,319 @@
-/*
- * Equinox Status — tasarım dili
- *
- * Amaç: kaygıyla gelen birinin tek soruya iki saniyede cevap bulması.
- * Bu yüzden pano bir ürün vitrini değil, bir ölçüm defteri gibi kurulur:
- * düz yüzeyler, saç teli çizgiler, gölge yok. Normal durum sessizdir;
- * göze çarpan tek şey normal olmayandır.
- */
+@import './fonts.css';
 
 :root {
-  --bg: #ffffff;
-  --surface: #fafafa;
-  --text: #18181b;
-  --muted: #52525b;
-  /* Küçük mono metinlerde kullanıldığı için AA (4.5:1) altına inmemeli. */
-  --subtle: #6b6b74;
-  --line: #e6e6e9;
-  --line-strong: #d3d3d8;
-
-  --ok-text: #15803d;
-  --ok-dot: #16a34a;
-  --alpha-bg: #eff6ff;
-  --alpha-text: #1d4ed8;
-  --alpha-dot: #3b82f6;
-  --limited-bg: #f5f3ff;
-  --limited-text: #6d28d9;
-  --limited-dot: #8b5cf6;
-  --paused-bg: #fffbeb;
-  --paused-text: #b45309;
-  --paused-dot: #f59e0b;
-  --private-text: #52525b;
-  --private-dot: #a1a1aa;
-
-  --focus: #2563eb;
-
-  --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
-
-  color-scheme: light;
-}
-
-:root[data-theme='dark'] {
-  /* Saf siyah zemin + saf beyaz metin 18:1'e çıkıyor ve gözü yoruyor;
-     ikisi de bilinçli olarak uçlardan geri çekildi. */
-  --bg: #0e0e11;
-  --surface: #16161a;
-  --text: #ededf0;
-  --muted: #a5a5ad;
-  --subtle: #8f8f99;
-  --line: #27272c;
-  --line-strong: #3a3a42;
-
-  --ok-text: #4ade80;
-  --ok-dot: #22c55e;
-  --alpha-bg: rgba(59, 130, 246, 0.14);
-  --alpha-text: #93c5fd;
-  --alpha-dot: #60a5fa;
-  --limited-bg: rgba(139, 92, 246, 0.16);
-  --limited-text: #c4b5fd;
-  --limited-dot: #a78bfa;
-  --paused-bg: rgba(245, 158, 11, 0.14);
-  --paused-text: #fcd34d;
-  --paused-dot: #f59e0b;
-  --private-text: #a5a5ad;
-  --private-dot: #71717a;
-
-  --focus: #60a5fa;
-
   color-scheme: dark;
+  --bg: #080e15;
+  --sky: #050b13;
+  --fg: #f2f6fb;
+  --dim: #b1becd;
+  --meta: #91a6b9;
+  --line: #22303c;
+  --accent: #6bf3cb;
+  --alpha: #c3bcff;
+  --warning: #ffb17e;
+  --orbit: #6f9eac;
+  --surface: #0f1b25;
+  --hair: 1px solid var(--line);
+  --head: 'Space Grotesk Variable', system-ui, sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 }
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f8f9;
+  --sky: #eff5f7;
+  --fg: #0d192a;
+  --dim: #35455a;
+  --meta: #4a6071;
+  --line: #cbd7dc;
+  --accent: #00735e;
+  --alpha: #5a42ae;
+  --warning: #9c4400;
+  --orbit: #376a75;
+  --surface: #e6eff1;
 }
-
-html {
-  -webkit-text-size-adjust: 100%;
-}
-
+* { box-sizing: border-box; }
+html { scroll-padding-top: 24px; }
 body {
   margin: 0;
+  font-family: 'Manrope Variable', system-ui, sans-serif;
   background: var(--bg);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: 16px;
-  line-height: 1.6;
+  color: var(--fg);
+  line-height: 1.55;
+  font-weight: 500;
   -webkit-font-smoothing: antialiased;
 }
-
-a {
+h1, h2, h3, p, dl, dd { margin: 0; }
+:where(button, a, summary) {
   color: inherit;
-  text-decoration: none;
-}
-
-p {
-  margin: 0;
-}
-
-h1,
-h2,
-h3,
-h4 {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 620;
-  letter-spacing: -0.021em;
-  line-height: 1.25;
-}
-
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-  border-radius: 3px;
-}
-
-.skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  z-index: 10;
-  padding: 10px 14px;
-  background: var(--text);
-  color: var(--bg);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.skip-link:focus {
-  left: 12px;
-  top: 12px;
-}
-
-/* ── Yerleşim ─────────────────────────────────────────────── */
-
-/* 880px'de satır ortasında büyük bir boşluk kalıyordu: ad solda, rozet çok
-   uzakta. Ölçü daraltıldı — pano bir doküman, geniş bir pano değil. */
-.page-shell {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  width: min(740px, calc(100% - 40px));
-  margin: 0 auto;
-}
-
-main {
-  flex: 1;
-}
-
-/* Küçük mono etiketler: panonun gösterge dili. */
-.eyebrow {
-  margin: 0;
-  color: var(--subtle);
-  font-family: var(--mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-}
-
-/* ── Header ───────────────────────────────────────────────── */
-
-.site-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 26px 0 0;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 0.9375rem;
-  font-weight: 620;
-  letter-spacing: -0.01em;
-}
-
-.brand span:last-child {
-  color: var(--subtle);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
+  background: none;
+  border: 0;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--muted);
+  text-decoration: none;
+  font: inherit;
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+  touch-action: manipulation;
 }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+::selection { color: var(--bg); background: var(--accent); }
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+.icon { display: block; flex-shrink: 0; width: 1.25rem; height: 1.25rem; }
+.frame { width: min(88%, 1200px); margin-inline: auto; }
+.skip-link { position: fixed; top: -100px; left: 16px; z-index: 20; background: var(--bg); padding: 12px 24px; }
+.skip-link:focus { top: 16px; }
 
-.theme-toggle:hover {
-  color: var(--text);
-  border-color: var(--line-strong);
-}
+.masthead { border-bottom: var(--hair); background: var(--sky); }
+.masthead .frame, .brand, .masthead nav, .footer .top { display: flex; align-items: center; }
+.masthead .frame { min-height: 80px; gap: 32px; }
+.brand { gap: 12px; font: 700 1.55rem/1 var(--head); letter-spacing: -.055em; }
+.brand b { font-weight: 400; color: var(--dim); }
+.brand .icon { width: 34px; height: 34px; color: var(--accent); }
+.masthead nav { margin-left: auto; gap: 32px; }
+.masthead nav a, .theme { color: var(--dim); font-size: .91rem; font-weight: 650; padding-block: 12px; }
+.masthead nav a:hover, .footer a:hover, .theme:hover, .expand:hover { color: var(--accent); }
+.theme { width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border: var(--hair); border-radius: 50%; }
+[data-theme="light"] .icon-sun, :root:not([data-theme="light"]) .icon-moon { display: none; }
 
-.theme-toggle svg {
-  width: 16px;
-  height: 16px;
-}
-
-/* İkonlardan yalnız aktif temaya ait olan görünür. */
-:root[data-theme='dark'] .icon-sun,
-:root:not([data-theme='dark']) .icon-moon {
-  display: none;
-}
-
-/* ── Hüküm bloğu ──────────────────────────────────────────── */
-
-.verdict {
-  padding: 52px 0 38px;
-  border-bottom: 1px solid var(--line);
-}
-
-/* Nokta başlığın yanında değil etiket satırında duruyor. Yanında durduğunda
-   h1'i 30px içeri itiyor ve sayfanın tek sol kenarını kırıyordu. */
-.verdict-eyebrow {
+.ok { --tone: var(--accent); }
+.alpha { --tone: var(--alpha); }
+.limited, .paused { --tone: var(--warning); }
+.private { --tone: var(--meta); }
+.hero { position: relative; overflow: clip; background: var(--sky); border-bottom: var(--hair); }
+.hero .frame { display: grid; grid-template-columns: 46% 54%; align-items: center; }
+.intro { position: relative; z-index: 1; padding-block: clamp(46px, 4.5vw, 72px); pointer-events: none; }
+.intro > * { pointer-events: auto; }
+.eyebrow {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-bottom: 14px;
+  color: var(--tone, var(--accent));
+  gap: 11px;
+  font: 600 .805rem/1.25 var(--mono);
+  letter-spacing: .135em;
+  text-transform: uppercase;
 }
-
-.verdict h1 {
-  font-size: clamp(1.5rem, 4vw, 2rem);
-  letter-spacing: -0.028em;
+.eyebrow i {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  color: var(--sky);
+  background: var(--tone);
+}
+.eyebrow .icon { width: 18px; height: 18px; stroke-width: 3; }
+h1 {
+  margin-block: 24px 20px;
+  font: 600 clamp(3rem, 5.3vw, 4.75rem)/1.02 var(--head);
+  letter-spacing: -.067em;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
+h1 em { font-style: normal; color: var(--tone); }
+.detail { max-width: 27em; color: var(--dim); font-size: clamp(1rem, 1.32vw, 1.135rem); line-height: 1.56; text-wrap: pretty; }
+.verified { display: flex; gap: 10px; align-items: start; margin-top: 34px; color: var(--meta); font-size: .835rem; line-height: 1.7; }
+.verified .icon { width: 17px; height: 17px; margin-top: 3px; }
+.verified time { color: var(--fg); font-weight: 650; margin-left: .45em; }
+#outdated { color: var(--warning); }
+.home-link, .notes a { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--accent); }
+.home-link:hover, .notes a:hover { text-decoration: underline; text-underline-offset: .2em; }
 
-.verdict-detail {
-  margin-top: 13px;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-/* Nabız yalnız hüküm satırında; listede tekrar etmez. */
-.beacon {
+/* A single geometry shared by both themes, with real anchor targets over the orbital path. */
+.sky {
   position: relative;
-  flex: 0 0 auto;
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  background: var(--ok-dot);
+  width: 118%;
+  margin-inline-start: -8%;
+  aspect-ratio: 3/2;
+  background: var(--sky);
+  isolation: isolate;
+  container-type: inline-size;
 }
-
-.beacon.alpha { background: var(--alpha-dot); }
-.beacon.limited { background: var(--limited-dot); }
-.beacon.paused { background: var(--paused-dot); }
-.beacon.private { background: var(--private-dot); }
-
-.beacon::after {
+.sky img, .sky svg { position: absolute; width: 100%; height: 100%; inset: 0; pointer-events: none; }
+.sky img { mix-blend-mode: screen; }
+[data-theme="light"] .sky::after {
   content: '';
   position: absolute;
+  z-index: 0;
   inset: 0;
-  border-radius: inherit;
-  background: inherit;
-  animation: beacon-ring 2.4s ease-out infinite;
+  pointer-events: none;
+  background: url(/equinox.webp) center / cover;
+  mask-image: radial-gradient(circle closest-side at 40.4% 28.9%, #000 0, transparent 24%),
+              radial-gradient(circle closest-side, #000 50%, transparent 52%);
 }
-
-@keyframes beacon-ring {
-  0% { transform: scale(1); opacity: 0.5; }
-  70%, 100% { transform: scale(2.4); opacity: 0; }
-}
-
-/* Mono yalnız zaman damgasında; tamamı mono olduğunda satır koda benziyordu. */
-.verified {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 9px;
-  margin-top: 22px;
-  font-size: 0.75rem;
-  line-height: 1.6;
-}
-
-.verified-label {
-  color: var(--subtle);
-  font-family: var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.verified time {
-  color: var(--muted);
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Zaman damgasıyla aynı satırda kaldığında ikisi tek bir metin gibi okunuyordu. */
-.verified-note {
-  flex-basis: 100%;
-  margin-top: 3px;
-  color: var(--subtle);
-  font-size: 0.8125rem;
-}
-
-/* ── Bölümler ─────────────────────────────────────────────── */
-
-.section {
-  padding: 38px 0 0;
-}
-
-/* Bölüm başlığı grup etiketinden bir kademe üstte: aynı mono dili, koyu renk. */
-.section > .eyebrow {
-  margin-bottom: 9px;
-  color: var(--text);
-}
-
-.section-intro {
-  margin: 0 0 20px;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-.group + .group {
-  margin-top: 30px;
-}
-
-/* Grup açıklamaları kaldırıldı: sağa yaslandıklarında rozet şeridine girip
-   sahte bir tablo başlığı gibi duruyorlardı, ve bölüm girişiyle tekrarlıydı. */
-/* Servis adlarıyla birebir aynı boy ve ağırlıktaydı, hiyerarşi düzdü. Mono
-   etiket diline çekildi: listede kalın olan tek şey servis adları. */
-.group-title {
-  padding-bottom: 9px;
-  color: var(--subtle);
-  font-family: var(--mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-}
-
-/* ── Servis satırları ─────────────────────────────────────── */
-
-.service-list {
-  border-top: 1px solid var(--line);
-}
-
-.service-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 20px;
-  align-items: baseline;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.service-name {
-  font-size: 0.9375rem;
-}
-
-.service-name a {
-  display: inline-flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 3px 9px;
-}
-
-.service-label {
-  font-weight: 620;
-}
-
-/* Host adı satır ortasındaki boşluğu bilgiyle dolduruyor ve bağlantı olduğunu
-   her satıra ok koymadan belli ediyor. */
-.service-host {
-  color: var(--subtle);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  font-weight: 400;
-}
-
-.service-name a:hover .service-label {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-
-.service-name a:hover .service-host {
-  color: var(--muted);
-}
-
-.service-row .note {
-  grid-column: 1;
-  margin-top: 3px;
-  color: var(--muted);
-  font-size: 0.875rem;
-  line-height: 1.55;
-}
-
-/* ── Durum rozetleri ─────────────────────────────────────────
- * Normal durum dolgusuzdur, istisnalar dolgulu. Yeşil bir duvar
- * göz için gürültüdür; dikkat sapmanın üstünde kalmalı.
- */
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  grid-column: 2;
-  grid-row: 1;
-  padding: 4px 9px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-}
-
-.badge::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: currentColor;
-}
-
-.badge.ok {
-  padding-left: 0;
-  color: var(--ok-text);
-}
-
-.badge.ok::before {
-  background: var(--ok-dot);
-}
-
-.badge.alpha {
-  background: var(--alpha-bg);
-  color: var(--alpha-text);
-}
-
-.badge.limited {
-  background: var(--limited-bg);
-  color: var(--limited-text);
-}
-
-.badge.paused {
-  background: var(--paused-bg);
-  color: var(--paused-text);
-}
-
-.badge.private {
-  border-color: var(--line-strong);
-  color: var(--private-text);
-}
-
-.badge.private::before {
-  background: var(--private-dot);
-}
-
-/* ── Rozet sözlüğü ────────────────────────────────────────── */
-
-/* Kutu, panonun geri kalanındaki düz/kartsız dille çelişiyordu. Dipnot gibi
-   davranan, tek saç teli çizgiyle ayrılmış bir blok. */
-.legend {
-  margin-top: 30px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-}
-
-.legend > .eyebrow {
-  margin-bottom: 12px;
-}
-
-.legend dl {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 8px 16px;
-  margin: 0;
-  align-items: baseline;
-}
-
-.legend dt {
-  margin: 0;
-}
-
-/* Servis listesinde `ok` rozeti bilinçli olarak dolgusuz ve padding'siz. Ama
-   sözlükte rozetler alt alta dizildiği için o padding farkı noktaları
-   merdiven gibi kaydırıyordu; burada hizalama daha önemli. */
-.legend .badge.ok {
-  padding-left: 9px;
-}
-
-.legend dd {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-}
-
-/* ── Güncelleme akışı ─────────────────────────────────────── */
-
-.update-list {
-  border-top: 1px solid var(--line);
-}
-
-.update-item {
-  display: grid;
-  grid-template-columns: 88px 13px minmax(0, 1fr);
-  gap: 0 14px;
-  padding: 15px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-/* Kolonlar açıkça verilir; auto-placement'a bırakıldığında ray yanlış kolona düşüyor. */
-.update-item time { grid-column: 1; grid-row: 1; }
-.update-item .rail { grid-column: 2; grid-row: 1 / -1; }
-.update-item .update-body { grid-column: 3; grid-row: 1; }
-
-.update-item time {
-  color: var(--subtle);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.75;
-}
-
-/* Tarih ile metin arasındaki ray: akışı okunur tutar. */
-.rail {
-  position: relative;
-  display: flex;
-  justify-content: center;
-}
-
-.rail::before {
-  content: '';
+.sky svg, .satellite { z-index: 1; }
+[data-theme="light"] .sky img { filter: invert(1) hue-rotate(180deg); mix-blend-mode: multiply; }
+.sky svg { color: var(--orbit); opacity: .54; }
+.tracer { stroke: var(--accent); opacity: 0; }
+.satellite {
   position: absolute;
-  top: 15px;
-  bottom: -15px;
-  width: 1px;
-  background: var(--line);
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
 }
-
-.update-item:last-child .rail::before {
-  display: none;
+.satellite::before {
+  content: '';
+  width: clamp(7px, 1.15cqw, 10px);
+  height: clamp(7px, 1.15cqw, 10px);
+  background: var(--tone);
+  border: 3px solid var(--sky);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tone), transparent 55%);
 }
-
-.rail .dot {
-  position: relative;
-  width: 7px;
-  height: 7px;
-  margin-top: 8px;
-  border-radius: 999px;
-  background: var(--private-dot);
+.satellite span {
+  position: absolute;
+  white-space: nowrap;
+  font: 600 clamp(.72rem, 1.92cqw, .9rem)/1.1 var(--head);
+  letter-spacing: -.015em;
+  color: var(--dim);
+  padding: 8px;
+  text-shadow: 0 0 4px var(--sky), 0 0 8px var(--sky), 0 0 2px var(--sky), 0 0 3px var(--sky), 0 1px 2px var(--sky);
 }
-
-.rail .dot.ok { background: var(--ok-dot); }
-.rail .dot.alpha { background: var(--alpha-dot); }
-.rail .dot.limited { background: var(--limited-dot); }
-.rail .dot.paused { background: var(--paused-dot); }
-
-.update-item h3 {
-  font-size: 0.9375rem;
+.north span { bottom: 68%; }
+.south span { top: 68%; }
+.east span { left: 68%; }
+.west span { right: 68%; }
+.satellite.crossing.east span { transform: translateY(-105%); left: 55%; }
+.satellite.crossing.west span { transform: translateY(105%); right: 55%; }
+@container (max-width: 590px) {
+  .satellite.crossing.east span { transform: none; left: calc(55% + 4cqw); }
+  .satellite.crossing.west span { transform: none; right: calc(55% + 4cqw); }
 }
+.satellite:is(:hover, :focus-visible) { z-index: 2; }
+.satellite:is(:hover, :focus-visible)::before { box-shadow: 0 0 0 2px var(--tone), 0 0 20px var(--tone); }
+.satellite:is(:hover, :focus-visible) span { color: var(--tone); text-decoration: underline; text-underline-offset: .28em; }
 
-.update-item p {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 0.875rem;
-  line-height: 1.55;
+.ledger { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(34px, 6vw, 88px); padding-block: 44px 76px; }
+.section-top, .count, .expand, .service-title, .status, .archive summary { display: flex; align-items: center; }
+.section-top { gap: 16px; min-height: 46px; padding-bottom: 18px; border-bottom: var(--hair); }
+h2 { font: 600 clamp(1.65rem, 2vw, 2rem)/1.4 var(--head); letter-spacing: -.045em; }
+.count { gap: 3px; color: var(--accent); font: 600 1rem var(--head); font-variant-numeric: tabular-nums; }
+.count span { color: var(--meta); font-weight: 500; }
+.expand { margin-left: auto; padding-block: 10px; gap: 8px; font-size: .82rem; font-weight: 650; color: var(--dim); }
+.expand .icon { width: 16px; height: 16px; }
+.expand.is-open .icon-expand, .expand:not(.is-open) .icon-collapse { display: none; }
+.service { border-bottom: var(--hair); }
+.service-title {
+  padding-block: 20px;
+  gap: 14px;
+  min-height: 74px;
 }
+.service-title > .icon:first-child { color: var(--dim); width: 24px; height: 24px; }
+h3 { font-size: 1.05rem; line-height: 1.42; font-weight: 720; letter-spacing: -.022em; }
+.stage { font-size: .75rem; font-weight: 650; color: var(--tone); }
+.status { margin-left: auto; gap: 9px; color: var(--tone); font-size: .86rem; font-weight: 650; }
+.status i { display: inline-block; background: var(--tone); border-radius: 50%; width: 7px; height: 7px; }
+.icon-plus { margin-left: 16px; color: var(--meta); }
+details[open] > summary > .icon-plus { transform: rotate(45deg); color: var(--accent); }
+.service[open] .service-title, .service-title:hover, .archive summary:hover { color: var(--accent); }
+.service-title:target > .icon:first-child, .service-title:hover > .icon:first-child { color: var(--accent); }
+.service:has(.service-title:target) { background: var(--surface); box-shadow: 12px 0 var(--surface), -12px 0 var(--surface); }
+.notes { padding: 0 26px 20px 38px; font-size: .925rem; }
+.notes p { color: var(--dim); margin-bottom: 6px; }
+.notes strong { color: var(--fg); }
+.notes a { font: 500 .86rem/1.5 var(--mono); padding-block: 7px; margin-top: 4px; overflow-wrap: anywhere; }
+.notes .icon { width: 15px; height: 15px; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px; font-size: .83rem; color: var(--meta); }
+.legend dt { font-weight: 720; color: var(--tone); margin-bottom: 4px; }
+.timeline { margin-top: 24px; }
+.timeline article { position: relative; padding: 0 0 29px 26px; }
+.timeline article::before { content: ''; position: absolute; top: 9px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--meta); }
+.timeline article::after { content: ''; position: absolute; top: 22px; left: 3px; bottom: -3px; border-left: var(--hair); }
+.timeline article:last-of-type::after { display: none; }
+.timeline > article:first-child::before { background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent), transparent 86%); }
+.timeline time { color: var(--meta); font: 500 .775rem/1.5 var(--mono); }
+.timeline h3 { margin: 7px 0; text-wrap: pretty; }
+.timeline p { font-size: .91rem; line-height: 1.63; color: var(--dim); text-wrap: pretty; }
+.archive summary { gap: 12px; min-height: 46px; font-size: .92rem; font-weight: 650; color: var(--dim); border-block: var(--hair); padding-block: 12px; }
+.archive .icon-plus { margin-left: auto; }
+.archive[open] summary { margin-bottom: 25px; }
+.footer { border-top: var(--hair); color: var(--meta); padding-block: 40px; font-size: .815rem; }
+.footer .frame { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 26px; }
+.footer .brand { font-size: 1.2rem; gap: 8px; color: var(--fg); }
+.footer .brand .icon { width: 26px; height: 26px; }
+.footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--dim); justify-content: end; }
+.footer .top { gap: 8px; justify-self: end; }
+.footer .top .icon { width: 16px; height: 16px; }
 
-/* ── 404 ──────────────────────────────────────────────────── */
-
-.notice {
-  max-width: 52ch;
-  padding: 88px 0 64px;
+@media (max-width: 1020px) {
+  .frame { width: 91%; }
+  .ledger { gap: 36px; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .icon-plus { margin-left: 3px; }
+  .service-title { gap: 10px; }
+  .service-title h3 { font-size: .985rem; }
+  .sky { width: 116%; margin-left: -7%; }
+  .detail { max-width: 94%; }
+  .verified { font-size: .8rem; }
 }
-
-.notice h1 {
-  margin-top: 16px;
-  font-size: clamp(1.5rem, 4.2vw, 2.125rem);
-  letter-spacing: -0.028em;
+@media (max-width: 820px) {
+  .ledger { display: block; padding-block: 34px 46px; }
+  #guncellemeler { margin-top: 50px; }
+  .hero .frame { display: block; }
+  .intro { text-align: center; padding-block: 44px 0; }
+  .eyebrow, .verified { justify-content: center; }
+  .verified { margin-top: 22px; }
+  .detail { margin-inline: auto; max-width: 26em; }
+  h1 { font-size: clamp(2.5rem, 10.4vw, 3.75rem); margin: 18px auto 12px; }
+  h1 em { display: block; }
+  .sky { width: min(110%, 620px); margin: 0; left: 50%; transform: translateX(-50%); }
+  .footer .frame { display: flex; flex-wrap: wrap; justify-content: space-between; }
+  .footer nav { order: 3; flex-basis: 100%; justify-content: start; }
+  .footer .top { order: 2; }
+  .footer p { order: 4; }
 }
-
-.notice p {
-  margin-top: 14px;
-  color: var(--muted);
-}
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 28px;
-  padding: 9px 15px;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  font-size: 0.875rem;
-  font-weight: 560;
-  transition: border-color 0.15s, background 0.15s;
-}
-
-.button:hover {
-  border-color: var(--text);
-  background: var(--surface);
-}
-
-/* ── Footer ───────────────────────────────────────────────── */
-
-.site-footer {
-  margin-top: 56px;
-  padding: 24px 0 40px;
-  border-top: 1px solid var(--line);
-}
-
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin-bottom: 18px;
-  font-size: 0.875rem;
-}
-
-.footer-links a {
-  color: var(--muted);
-  transition: color 0.15s;
-}
-
-.footer-links a:hover {
-  color: var(--text);
-}
-
-.footer-meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 6px 20px;
-  color: var(--subtle);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-}
-
-/* ── Mobil ────────────────────────────────────────────────── */
-
 @media (max-width: 640px) {
-  .page-shell {
-    width: calc(100% - 32px);
-  }
-
-  .verdict {
-    padding: 36px 0 30px;
-  }
-
-  .service-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-
-  .badge {
-    grid-column: 1;
-    grid-row: auto;
-    margin-top: 9px;
-  }
-
-  .legend dl {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 3px;
-  }
-
-  .legend dd {
-    margin-bottom: 9px;
-  }
-
-  .update-item {
-    grid-template-columns: 13px minmax(0, 1fr);
-  }
-
-  .update-item time {
-    grid-column: 2;
-    grid-row: 1;
-    margin-bottom: 3px;
-  }
-
-  .update-item .rail {
-    grid-column: 1;
-    grid-row: 1 / -1;
-  }
-
-  .update-item .update-body {
-    grid-column: 2;
-    grid-row: 2;
-  }
-
-  .rail::before {
-    top: 14px;
-  }
-
-  .rail .dot {
-    margin-top: 6px;
-  }
+  .masthead .frame { justify-content: space-between; flex-wrap: wrap; gap: 0; padding-block: 12px 0; }
+  .masthead nav { order: 3; flex-basis: 100%; gap: 30px; justify-content: center; }
+  .masthead nav a { font-size: .83rem; }
+  .brand { font-size: 1.28rem; gap: 9px; }
+  .brand .icon { width: 28px; height: 28px; }
+  .theme { width: 38px; height: 38px; }
+  .intro { padding-top: 28px; }
+  .eyebrow { font-size: .73rem; }
+  .eyebrow i { width: 20px; height: 20px; }
+  .detail { font-size: .935rem; max-width: 24em; }
+  .verified { font-size: .76rem; }
+  .verified .icon { display: none; }
+  .sky { width: 102%; margin-block: 6px; }
+  .satellite { width: 34px; height: 34px; }
+  .satellite span { font-size: .72rem; padding: 6px; }
+  .west span { right: 64%; }
+  .east span { left: 64%; }
+  .north span { bottom: 64%; }
+  .south span { top: 64%; }
+  .section-top { gap: 10px; padding-bottom: 10px; }
+  .count { font-size: .83rem; }
+  .expand { font-size: .78rem; gap: 5px; }
+  .service-title { min-height: 64px; padding-block: 16px; gap: 10px; position: relative; }
+  .service-title > .icon:first-child { width: 20px; height: 20px; }
+  .service-title h3 { font-size: .93rem; }
+  .service-title:has(.stage) h3 { padding-bottom: 18px; }
+  .stage { position: absolute; left: 30px; bottom: 14px; font-size: .71rem; }
+  .status { font-size: .76rem; gap: 6px; }
+  .status i { width: 6px; height: 6px; }
+  .icon-plus { margin-left: 0; width: 17px; height: 17px; }
+  .notes { padding-inline: 30px 4px; font-size: .89rem; }
+  .notes a { font-size: .775rem; }
+  .legend { font-size: .78rem; gap: 15px; }
+  .footer .frame { gap: 18px; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
+@media (max-width: 375px) {
+  .sky { margin-block: 10px; left: 51%; width: 100%; }
+  .satellite span { font-size: .66rem; padding-inline: 2px; }
+  .service-title { gap: 6px; }
+  .stage { left: 26px; }
+  .notes { padding-left: 8px; }
+  .legend { grid-template-columns: 1fr; }
+  .count { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tracer { animation: orbit 4s cubic-bezier(.22,.61,.21,.99) both; }
+  @keyframes orbit {
+    0% { stroke-dashoffset: 90; opacity: 0; }
+    22% { opacity: 1; }
+    100% { stroke-dashoffset: -10; opacity: 0; }
   }
+  .icon-plus, .satellite::before { transition: transform .2s, box-shadow .2s; }
+  a, button, summary { transition: color .15s ease; }
 }
