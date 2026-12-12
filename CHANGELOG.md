@@ -1,5 +1,11 @@
 # Changelog
 
+## Hazırlanan değişiklikler
+
+- Servis durumunu, son doğrulamayı ve ürün değişikliklerini ayrı gösteren yeni Equinox yörünge tasarımı.
+- Canlı adres kontrollerine dayanan güncel servis listesi; Equinox Local ve Capture eklendi, Haber ve Orbit bilgileri yenilendi.
+- Astro, sitemap, yazı tipleri ve GitHub Actions bağımlılıkları güncellendi.
+
 ## 0.2.2 — Durum güncellemesi — 2026-08-14
 
 18 gündür doğrulanmamış olan durumların elden geçirilmesi. Tasarıma dokunulmadı;
