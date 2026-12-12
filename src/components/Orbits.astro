@@ -1,0 +1,37 @@
+---
+import type { Service } from '../data/status';
+interface Props { services: Service[] }
+const { services } = Astro.props;
+
+// The tilted path and its HTML touch targets use the same coordinate system.
+const rx = 254, ry = 164, tilt = -12;
+const r = tilt * Math.PI / 180;
+const onOrbit = (index: number) => {
+  const angle = index * 2 * Math.PI / services.length - 74 * Math.PI / 180;
+  const x = rx * Math.cos(angle), y = ry * Math.sin(angle);
+  const dx = x * Math.cos(r) - y * Math.sin(r);
+  const dy = x * Math.sin(r) + y * Math.cos(r);
+  const side = Math.abs(dx) < 150 ? (dy < 0 ? 'north' : 'south') : (dx < 0 ? 'west' : 'east');
+  const crossing = Math.abs(Math.sin(angle)) < 0.2;
+  return { side, crossing, style: `left:${(50+dx/7.5).toFixed(3)}%;top:${(50+dy/5).toFixed(3)}%` };
+};
+---
+<nav class="sky" aria-label="Hizmet haritası">
+  <img width="1440" height="960" src="/equinox.webp" alt="" fetchpriority="high" />
+  <svg viewBox="0 0 750 500" aria-hidden="true" fill="none" stroke="currentColor">
+    <g transform={`translate(375 250) rotate(${tilt})`}>
+      <ellipse {rx} {ry} stroke-width="1.1" />
+      <ellipse class="tracer" {rx} {ry} pathLength="100" stroke-dasharray="8 92" stroke-width="1.8" />
+      <ellipse rx={rx + 11} ry={ry + 11} stroke-dasharray="1 7" stroke-width="2" />
+      <ellipse rx={rx - 12} ry={ry - 12} opacity=".45" stroke-width=".8" />
+    </g>
+  </svg>
+  {services.map((s, index) => {
+    const {side, crossing, style} = onOrbit(index);
+    return (
+      <a class={`satellite ${side} ${s.tone} ${crossing ? 'crossing' : ''}`} style={style} href={`#${s.id}`} aria-label={`${s.name}, ${s.label}: kontrol notunu göster`}>
+        <span>{s.name.replace(/^Equinox /, '')}</span>
+      </a>
+    );
+  })}
+</nav>

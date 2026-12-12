@@ -1,96 +1,116 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import TimelineEntry from '../components/TimelineEntry.astro';
+import Orbits from '../components/Orbits.astro';
 import { groups, legend, overall, updates, verifiedAt } from '../data/status';
 
-const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
-
-/** ISO tarihi kısa Türkçe biçime çevirir. Zaman dilimi kayması olmasın diye elle parse edilir. */
-const formatDate = (iso: string) => {
-  const [year, month, day] = iso.split('-').map(Number);
-  return `${day} ${months[month - 1]} ${year}`;
-};
-
-/** Satırın ortasındaki boşluğu bilgiyle doldurur ve bağlantı olduğunu ok kullanmadan belli eder. */
-const hostOf = (url: string) => new URL(url).host;
+const services = groups.flatMap((group) => group.services);
+const available = services.filter(({tone}) => tone === 'ok').length;
+const headline = overall.headline.split(' ');
+const conclusion = headline.pop();
+const latest = 4;
 ---
-<BaseLayout
-  title="Equinox Status — servis durumu"
-  description="Equinox yüzeylerinin ve çalışma hatlarının güncel durumu. Elle doğrulanan sade bir durum panosu."
->
-  <section class="verdict" aria-labelledby="verdict-heading">
-    <p class="eyebrow verdict-eyebrow">
-      <span class={`beacon ${overall.tone}`} aria-hidden="true"></span>
-      Genel durum
-    </p>
-    <h1 id="verdict-heading">{overall.headline}</h1>
-    <p class="verdict-detail">{overall.detail}</p>
-    <p class="verified">
-      <span class="verified-label">Son doğrulama</span>
-      <time datetime={verifiedAt.iso}>{verifiedAt.display}</time>
-      <span class="verified-note">Otomatik ölçüm yok — durumlar elle kontrol edilir.</span>
-    </p>
-  </section>
-
-  <section class="section" aria-labelledby="services-heading">
-    <h2 class="eyebrow" id="services-heading">Servisler</h2>
-    <p class="section-intro">
-      Kamusal yüzeyler ve arka taraftaki çalışma hatları ayrı listelenir; duraklatılmış bir hat,
-      düşmüş bir site ile aynı anlama gelmez.
-    </p>
-
-    {groups.map((group) => (
-      <div class="group">
-        <h3 class="group-title">{group.title}</h3>
-        <div class="service-list">
-          {group.services.map((service) => (
-            <article class="service-row">
-              <h4 class="service-name">
-                {service.url ? (
-                  <a href={service.url}>
-                    <span class="service-label">{service.name}</span>
-                    <span class="service-host">{hostOf(service.url)}</span>
-                  </a>
-                ) : (
-                  <span class="service-label">{service.name}</span>
-                )}
-              </h4>
-              <span class={`badge ${service.tone}`}>{service.label}</span>
-              <p class="note">{service.note}</p>
-            </article>
-          ))}
+<BaseLayout>
+  <section class="hero" aria-labelledby="verdict">
+    <div class="frame">
+      <div class={`intro ${overall.tone}`}>
+        <p class="eyebrow"><i><Icon name={overall.tone === 'ok' ? 'ok' : 'warning'} /></i> Sistem durumu</p>
+        <h1 id="verdict">{headline.join(' ')} <em>{conclusion}</em></h1>
+        <p class="detail">{overall.detail}</p>
+        <div class="verified">
+          <Icon name="clock" />
+          <div>
+            <p>Son kontrol <time id="verified" datetime={verifiedAt.iso}>{verifiedAt.display}</time></p>
+            <p>Elle doğrulanır. Canlı ölçüm yapılmaz.</p>
+            <p id="outdated" hidden>Son kontrolün üzerinden bir haftadan fazla geçti.</p>
+          </div>
         </div>
       </div>
-    ))}
-
-    <div class="legend">
-      <h3 class="eyebrow">Rozetler ne demek</h3>
-      <dl>
+      <Orbits services={services} />
+    </div>
+  </section>
+  <div class="frame ledger">
+    <section id="hizmetler" aria-labelledby="service-heading">
+      <div class="section-top">
+        <h2 id="service-heading">Hizmetler</h2>
+        <span class="count" role="img" aria-label={`${services.length} hizmetin ${available} tanesi erişilebilir`}>{available}<span> / {services.length}</span></span>
+        <button class="expand" hidden>
+          <Icon name="expand" /><Icon name="collapse" /><span>Tümünü aç</span>
+        </button>
+      </div>
+      {services.map((service) => (
+        <details class="service">
+          <summary class="service-title" id={service.id}>
+            <Icon name={service.id} />
+            <h3>{service.name}</h3>
+            {service.stage && <span class="stage alpha">{service.stage}</span>}
+            <span class={`status ${service.tone}`}><i></i>{service.label}</span>
+            <Icon name="plus" />
+          </summary>
+          <div class="notes">
+            <p>{service.note}</p>
+            <p><strong>Son kontrol:</strong> {service.evidence}</p>
+            <a href={service.url}>{new URL(service.url).host}<Icon name="arrow" /></a>
+          </div>
+        </details>
+      ))}
+      <dl class="legend">
         {legend.map((entry) => (
-          <>
-            <dt><span class={`badge ${entry.tone}`}>{entry.label}</span></dt>
-            <dd>{entry.meaning}</dd>
-          </>
+          <div><dt class={entry.tone}>{entry.label}</dt><dd>{entry.meaning}</dd></div>
         ))}
       </dl>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="updates-heading">
-    <h2 class="eyebrow" id="updates-heading">Son güncellemeler</h2>
-    <p class="section-intro">
-      Durum ve kapsam değişikliklerinin kaydı. Yalnız kaynağı belli olan girişler tutulur.
-    </p>
-    <div class="update-list">
-      {updates.map((update) => (
-        <article class="update-item">
-          <time datetime={update.date}>{formatDate(update.date)}</time>
-          <div class="rail" aria-hidden="true"><span class={`dot ${update.tone}`}></span></div>
-          <div class="update-body">
-            <h3>{update.title}</h3>
-            <p>{update.detail}</p>
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
+    </section>
+    <section id="guncellemeler" aria-labelledby="updates-heading">
+      <div class="section-top">
+        <h2 id="updates-heading">Güncellemeler</h2>
+      </div>
+      <div class="timeline">
+        {updates.slice(0, latest).map((update) => <TimelineEntry {update} />)}
+        {updates.length > latest && (
+          <details class="archive">
+            <summary><span>Önceki güncellemeler ({updates.length - latest})</span><Icon name="plus" /></summary>
+            {updates.slice(latest).map((update) => <TimelineEntry {update} />)}
+          </details>
+        )}
+      </div>
+    </section>
+  </div>
 </BaseLayout>
+<script>
+  const rows = Array.from(document.querySelectorAll<HTMLDetailsElement>('details.service'));
+  const expand = document.querySelector<HTMLButtonElement>('button.expand')!;
+  expand.hidden = false;
+  function sync() {
+    const open = rows.every((row) => row.open);
+    expand.classList.toggle('is-open', open);
+    expand.querySelector('span')!.textContent = open ? 'Tümünü kapat' : 'Tümünü aç';
+  }
+  expand.addEventListener('click', () => {
+    const open = rows.some((row) => !row.open);
+    rows.forEach((row) => { row.open = open; });
+  });
+  rows.forEach((row) => row.addEventListener('toggle', sync));
+  sync();
+
+  function showService() {
+    const target = document.getElementById(location.hash.slice(1));
+    const row = rows.find((detail) => detail.contains(target));
+    if (row && target) {
+      row.open = true;
+      target.focus({ preventScroll: true });
+    }
+  }
+  document.querySelectorAll('.satellite').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (link.getAttribute('href') === location.hash) showService();
+    });
+  });
+  window.addEventListener('hashchange', showService);
+  showService();
+
+  const verified = document.querySelector<HTMLTimeElement>('#verified')!;
+  if (Date.now() - Date.parse(verified.dateTime) > 7 * 86400 * 1000) {
+    document.getElementById('outdated')!.hidden = false;
+  }
+</script>

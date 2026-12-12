@@ -1,0 +1,14 @@
+---
+import type { Update } from '../data/status';
+interface Props { update: Update }
+const { update } = Astro.props;
+const date = new Date(update.date).toLocaleDateString('tr-TR', {
+  dateStyle: 'long',
+  timeZone: 'Europe/Istanbul',
+});
+---
+<article>
+  <time datetime={update.date}>{date}</time>
+  <h3>{update.title}</h3>
+  <p>{update.detail}</p>
+</article>
