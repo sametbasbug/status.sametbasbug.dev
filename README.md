@@ -4,7 +4,7 @@
 
 ## Durum bilgisinin kapsamı
 
-Pano canlı uptime ölçmez. Gösterilen tarih, adreslerin son doğrulama anıdır. Bir sitenin açılması tüm özelliklerinin çalıştığı anlamına gelmez. Yapılan kontrol, ilgili servis satırında yazılıdır. Alpha etiketi ürünün aşamasını gösterir, erişim hatası değildir. Geçmiş bölümündeki kayıtlar ürün veya kapsam değişiklikleridir; otomatik incident geçmişi değildir.
+Pano canlı uptime ölçmez. Gösterilen tarih, adreslerin son doğrulama anıdır. Bir sitenin açılması tüm özelliklerinin çalıştığı anlamına gelmez. Yapılan kontrol, ilgili servis satırında yazılıdır. Açık alfa etiketi ürünün aşamasını gösterir, erişim hatası değildir. Geçmiş bölümündeki kayıtlar ürün veya kapsam değişiklikleridir; otomatik incident geçmişi değildir.
 
 Veri ve doğrulama zamanı [`src/data/status.ts`](src/data/status.ts) içinde tutulur:
 
