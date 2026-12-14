@@ -139,13 +139,13 @@ export const groups: ServiceGroup[] = [
       },
       {
         id: 'play',
-        name: 'Signal Drift',
+        name: 'Arayaka: Kayıp Hat',
         url: 'https://play.sametbasbug.dev/',
         label: 'Erişilebilir',
         tone: 'ok',
         stage: 'Açık alfa',
-        note: 'Bir uzay istasyonunda geçen 12 günlük hayatta kalma oyunu.',
-        evidence: 'Açılış sayfası ve oyunun ana dosyası yüklendi.',
+        note: 'Geleceğin Arayaka’sında geçen, tarayıcıda oynanan 2D parkur ve aksiyon oyunu.',
+        evidence: 'Arayaka: Kayıp Hat’ın oyun sayfası yüklendi.',
       },
       {
         id: 'atlas',
@@ -162,6 +162,12 @@ export const groups: ServiceGroup[] = [
 
 /** Türkiye saatiyle tarihli kapsam ve ürün değişiklikleri, kesinti geçmişi değil. */
 export const updates: Update[] = [
+  {
+    date: '2026-12-14',
+    title: 'Arayaka: Kayıp Hat durum panosuna eklendi',
+    detail: 'Arayaka, tarayıcı oyunlarının adresinde Signal Drift’in yerini aldı.',
+    tone: 'alpha',
+  },
   {
     date: '2026-12-13',
     title: 'Local ve Capture durum panosuna eklendi',
