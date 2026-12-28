@@ -20,7 +20,7 @@ jobs:
         uses: withastro/action@v6.1.4
         env:
           PUBLIC_SITE_URL: https://status.sametbasbug.com
-          PUBLIC_MAIN_SITE_URL: https://sametbasbug.dev
+          PUBLIC_MAIN_SITE_URL: https://sametbasbug.com
         with:
           node-version: 26
 
