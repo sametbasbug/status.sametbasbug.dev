@@ -150,7 +150,7 @@ export const groups: ServiceGroup[] = [
       {
         id: 'atlas',
         name: 'Model Atlası',
-        url: 'https://ai.sametbasbug.dev/',
+        url: 'https://ai.sametbasbug.com/',
         label: 'Erişilebilir',
         tone: 'ok',
         note: 'Yapay zekâ modellerini ve fiyatlarını karşılaştırma rehberi.',
