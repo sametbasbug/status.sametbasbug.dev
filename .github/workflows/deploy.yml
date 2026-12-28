@@ -19,7 +19,7 @@ jobs:
       - name: Install, build, and upload site
         uses: withastro/action@v6.1.4
         env:
-          PUBLIC_SITE_URL: https://status.sametbasbug.dev
+          PUBLIC_SITE_URL: https://status.sametbasbug.com
           PUBLIC_MAIN_SITE_URL: https://sametbasbug.dev
         with:
           node-version: 26

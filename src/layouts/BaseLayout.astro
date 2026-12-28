@@ -6,9 +6,10 @@ import Icon from '../components/Icon.astro';
 const {
   title = 'Equinox Status | Hizmet durumu',
   description = 'Equinox hizmetlerinin son kontroldeki erişim durumu, doğrulama notları ve ürün güncellemeleri.',
-  canonicalUrl = 'https://status.sametbasbug.dev/',
-  image = 'https://status.sametbasbug.dev/og-image.webp',
+  canonicalPath = Astro.url.pathname,
 } = Astro.props;
+const canonicalUrl = new URL(canonicalPath, Astro.site).href;
+const image = new URL('/og-image.webp', Astro.site).href;
 ---
 <!doctype html>
 <html lang="tr">

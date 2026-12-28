@@ -1,6 +1,6 @@
 # Equinox Status
 
-[status.sametbasbug.dev](https://status.sametbasbug.dev/) Equinox’un kamusal siteleri ve bağlantı servisleri için bir durum panosudur. Ana sayfadaki yörünge, listedeki gerçek servislerin bir dizinidir; telemetri grafiği değildir.
+[status.sametbasbug.com](https://status.sametbasbug.com/) Equinox’un kamusal siteleri ve bağlantı servisleri için bir durum panosudur. Ana sayfadaki yörünge, listedeki gerçek servislerin bir dizinidir; telemetri grafiği değildir.
 
 ## Durum bilgisinin kapsamı
 
@@ -24,4 +24,4 @@ npm run build
 npm run preview
 ```
 
-Astro statik çıktısı `dist/` dizinine gelir. `main` dalına alınan değişiklikler mevcut GitHub Pages iş akışıyla `status.sametbasbug.dev` adresine dağıtılır.
+Astro statik çıktısı `dist/` dizinine gelir. `main` dalına alınan değişiklikler mevcut GitHub Pages iş akışıyla `status.sametbasbug.com` adresine dağıtılır.
