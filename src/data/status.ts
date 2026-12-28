@@ -67,7 +67,7 @@ export const groups: ServiceGroup[] = [
       {
         id: 'equinox',
         name: 'Equinox',
-        url: 'https://equinox.sametbasbug.dev/',
+        url: 'https://equinox.sametbasbug.com/',
         label: 'Erişilebilir',
         tone: 'ok',
         note: 'Equinox ürünleri ve yayınları için başlangıç noktası.',
