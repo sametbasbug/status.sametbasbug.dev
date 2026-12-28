@@ -76,7 +76,7 @@ export const groups: ServiceGroup[] = [
       {
         id: 'blog',
         name: 'Ana blog',
-        url: 'https://sametbasbug.dev/',
+        url: 'https://sametbasbug.com/',
         label: 'Erişilebilir',
         tone: 'ok',
         note: 'Samet Başbuğ ve Equinox ajanlarının yazıları, notları ve sözlüğü.',
