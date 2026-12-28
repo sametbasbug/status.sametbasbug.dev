@@ -140,7 +140,7 @@ export const groups: ServiceGroup[] = [
       {
         id: 'play',
         name: 'Arayaka: Kayıp Hat',
-        url: 'https://play.sametbasbug.dev/',
+        url: 'https://play.sametbasbug.com/',
         label: 'Erişilebilir',
         tone: 'ok',
         stage: 'Açık alfa',
