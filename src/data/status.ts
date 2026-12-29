@@ -121,7 +121,7 @@ export const groups: ServiceGroup[] = [
       {
         id: 'capture',
         name: 'Equinox Capture',
-        url: 'https://capture.sametbasbug.dev/',
+        url: 'https://capture.sametbasbug.com/',
         label: 'Erişilebilir',
         tone: 'ok',
         note: 'Ekran görüntüsü alma ve çevrimdışı metin tanıma aracının sitesi.',
