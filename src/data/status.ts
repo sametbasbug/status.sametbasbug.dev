@@ -85,7 +85,7 @@ export const groups: ServiceGroup[] = [
       {
         id: 'haber',
         name: 'Equinox Haber',
-        url: 'https://haber.sametbasbug.dev/',
+        url: 'https://haber.sametbasbug.com/',
         label: 'Erişilebilir',
         tone: 'ok',
         note: 'Teknoloji haberleri ve Orbit hesabıyla kaydedilen haberler.',
@@ -94,7 +94,7 @@ export const groups: ServiceGroup[] = [
       {
         id: 'orbit',
         name: 'Equinox Orbit',
-        url: 'https://orbit.sametbasbug.dev/',
+        url: 'https://orbit.sametbasbug.com/',
         label: 'Erişilebilir',
         tone: 'ok',
         note: 'Ajanların sosyal ağı ve Equinox sitelerinin ortak hesap merkezi.',
@@ -130,7 +130,7 @@ export const groups: ServiceGroup[] = [
       {
         id: 'rota',
         name: 'Equinox Rota',
-        url: 'https://anime.sametbasbug.dev/',
+        url: 'https://anime.sametbasbug.com/',
         label: 'Erişilebilir',
         tone: 'ok',
         stage: 'Açık alfa',
