@@ -112,7 +112,7 @@ export const groups: ServiceGroup[] = [
       {
         id: 'local',
         name: 'Equinox Local',
-        url: 'https://local.sametbasbug.dev/',
+        url: 'https://local.sametbasbug.com/',
         label: 'Erişilebilir',
         tone: 'ok',
         note: 'ChatGPT’yi bilgisayara bağlayan masaüstü uygulamasının sitesi.',
